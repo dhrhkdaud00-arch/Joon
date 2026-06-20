@@ -1,0 +1,982 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>자연스러운 논증문 코칭 앱</title>
+    <style>
+      :root {
+        color: #162033;
+        background: #f4f6f8;
+        font-family: "Noto Sans KR", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+      }
+
+      .app-shell {
+        width: min(1120px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 96px 0 64px;
+      }
+
+      .top-page-nav {
+        position: fixed;
+        z-index: 20;
+        top: 0;
+        left: 0;
+        right: 0;
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 16px;
+        border-bottom: 1px solid #d7dde5;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(8px);
+      }
+
+      .top-page-nav button {
+        min-height: 40px;
+        padding: 0 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        color: #334155;
+        background: #ffffff;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .top-page-nav button:disabled {
+        cursor: not-allowed;
+        opacity: 0.45;
+      }
+
+      .intro-section,
+      .input-section,
+      .result-section,
+      .panel,
+      .score-panel,
+      .similar-card {
+        border: 1px solid #d7dde5;
+        border-radius: 8px;
+        background: #ffffff;
+      }
+
+      .intro-section,
+      .input-section,
+      .result-section {
+        padding: 24px;
+      }
+
+      .intro-section h1 {
+        margin: 0 0 12px;
+        font-size: clamp(2rem, 4vw, 3rem);
+        letter-spacing: 0;
+        line-height: 1.2;
+      }
+
+      .intro-section p,
+      .section-heading p,
+      .guide,
+      .empty-text {
+        color: #64748b;
+        line-height: 1.7;
+      }
+
+      .eyebrow {
+        margin: 0 0 10px;
+        color: #0f766e;
+        font-weight: 700;
+      }
+
+      .input-section,
+      .result-section,
+      .revision-section {
+        margin-top: 20px;
+      }
+
+      .section-heading h2,
+      .panel h2 {
+        margin: 0 0 8px;
+        font-size: 1.25rem;
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 280px;
+        resize: vertical;
+        padding: 16px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        color: #111827;
+        background: #fbfdff;
+        font: inherit;
+        line-height: 1.7;
+      }
+
+      textarea:focus {
+        border-color: #0f766e;
+        outline: 3px solid rgba(15, 118, 110, 0.16);
+      }
+
+      .action-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 14px;
+      }
+
+      button {
+        min-height: 44px;
+        padding: 0 18px;
+        border: 0;
+        border-radius: 8px;
+        color: #ffffff;
+        background: #0f766e;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .page-action-row {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 16px;
+      }
+
+      .secondary-button {
+        min-height: 40px;
+        padding: 0 14px;
+        border: 1px solid #cbd5e1;
+        color: #334155;
+        background: #ffffff;
+      }
+
+      .score-panel {
+        display: grid;
+        grid-template-columns: minmax(180px, 240px) 1fr;
+        gap: 18px;
+        align-items: center;
+        padding: 18px;
+        background: #f8fafc;
+      }
+
+      .score-panel strong {
+        color: #0f766e;
+        font-size: 2.5rem;
+      }
+
+      .content-grid,
+      .similar-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-top: 16px;
+      }
+
+      .similar-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .panel,
+      .similar-card {
+        min-width: 0;
+        padding: 18px;
+      }
+
+      .criterion {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+      }
+
+      .criterion + .criterion,
+      .sentence-list li + li {
+        margin-top: 10px;
+      }
+
+      .badge {
+        align-self: flex-start;
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: #fef3c7;
+        color: #b45309;
+        font-size: 0.82rem;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .badge.ok {
+        background: #d1fae5;
+        color: #047857;
+      }
+
+      .sentence-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .sentence-list li {
+        padding: 12px;
+        border-left: 3px solid #0f766e;
+        border-radius: 6px;
+        background: #f8fafc;
+        line-height: 1.7;
+      }
+
+      .similar-card h3 {
+        margin: 0 0 10px;
+        color: #334155;
+        font-size: 0.95rem;
+      }
+
+      .similar-card p {
+        color: #475569;
+        line-height: 1.65;
+      }
+
+      .similar-topic-label,
+      .similar-content-label {
+        display: block;
+        margin-bottom: 4px;
+        color: #64748b;
+        font-size: 0.78rem;
+        font-weight: 700;
+      }
+
+      .similar-main-content {
+        margin: 12px 0;
+        padding: 12px;
+        border-left: 3px solid #0f766e;
+        border-radius: 6px;
+        background: #f8fafc;
+      }
+
+      .similar-main-content p {
+        margin: 0;
+        color: #111827;
+        line-height: 1.7;
+      }
+
+      .low-score-panel {
+        margin-top: 16px;
+      }
+
+      .ai-style-panel {
+        margin-top: 16px;
+      }
+
+      .ai-style-score {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        margin: 16px 0 8px;
+        padding: 14px;
+        border-radius: 8px;
+        background: #eefdf8;
+      }
+
+      .ai-style-score span:first-child {
+        margin-right: 8px;
+        color: #115e59;
+        font-weight: 700;
+      }
+
+      .ai-style-score strong {
+        color: #0f766e;
+        font-size: 2rem;
+      }
+
+      .ai-style-summary {
+        margin: 0 0 14px;
+        color: #334155;
+        line-height: 1.7;
+      }
+
+      .ai-style-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .ai-style-card {
+        min-width: 0;
+        padding: 12px;
+        border: 1px solid #d7dde5;
+        border-radius: 8px;
+        background: #ffffff;
+      }
+
+      .ai-style-card h3,
+      .ai-style-columns h3 {
+        margin: 0 0 8px;
+        font-size: 0.98rem;
+      }
+
+      .ai-style-card p {
+        margin: 0 0 10px;
+        color: #64748b;
+        line-height: 1.55;
+      }
+
+      .ai-style-card strong {
+        color: #0f766e;
+      }
+
+      .ai-style-columns {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 14px;
+      }
+
+      .ai-style-columns > div {
+        padding: 14px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        background: #fbfdff;
+      }
+
+      .ai-style-columns ul {
+        display: grid;
+        gap: 8px;
+        margin: 0;
+        padding-left: 18px;
+        line-height: 1.65;
+      }
+
+      .ai-style-columns mark {
+        padding: 2px 5px;
+        border-radius: 4px;
+        background: #d9f99d;
+      }
+
+      .low-score-list {
+        display: grid;
+        gap: 12px;
+        margin-top: 14px;
+      }
+
+      .low-score-item {
+        padding: 14px;
+        border: 1px solid #f3d18a;
+        border-radius: 8px;
+        background: #fffaf0;
+      }
+
+      .low-score-item h3 {
+        margin: 0 0 10px;
+        color: #92400e;
+        font-size: 1rem;
+      }
+
+      .evidence-box {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .evidence-box span,
+      .low-score-item dt {
+        color: #78350f;
+        font-size: 0.84rem;
+        font-weight: 700;
+      }
+
+      .evidence-box mark {
+        display: block;
+        padding: 10px;
+        border-radius: 6px;
+        color: #111827;
+        background: #fde68a;
+        line-height: 1.65;
+      }
+
+      .evidence-box.missing p {
+        margin: 0;
+        padding: 10px;
+        border: 1px dashed #f59e0b;
+        border-radius: 6px;
+        color: #92400e;
+        background: #fffbeb;
+        line-height: 1.65;
+      }
+
+      .low-score-item dl {
+        display: grid;
+        gap: 10px;
+        margin: 0;
+      }
+
+      .low-score-item dd {
+        margin: 3px 0 0;
+        color: #334155;
+        line-height: 1.65;
+      }
+
+      .revision-section {
+        margin-top: 32px;
+        padding: 24px;
+        border: 1px solid #d7dde5;
+        border-radius: 8px;
+        background: #ffffff;
+      }
+
+      .revision-result {
+        margin-top: 18px;
+        padding: 18px;
+        border: 1px solid #d7dde5;
+        border-radius: 8px;
+        background: #f8fafc;
+      }
+
+      .revision-result h3 {
+        margin: 0 0 12px;
+        font-size: 1.1rem;
+      }
+
+      .compare-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .compare-grid div {
+        padding: 14px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        background: #ffffff;
+      }
+
+      .compare-grid span {
+        display: block;
+        margin-bottom: 6px;
+        color: #64748b;
+        font-size: 0.86rem;
+        font-weight: 700;
+      }
+
+      .compare-grid strong {
+        color: #0f766e;
+        font-size: 1.8rem;
+      }
+
+      .error {
+        color: #b91c1c;
+        font-weight: 700;
+      }
+
+      @media (max-width: 860px) {
+        .content-grid,
+        .similar-grid,
+        .score-panel,
+        .compare-grid,
+        .ai-style-grid,
+        .ai-style-columns {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="top-page-nav" aria-label="페이지 이동">
+      <button id="navInput" type="button">입력</button>
+      <button id="navResult" type="button" disabled>코칭 결과</button>
+      <button id="navSimilar" type="button" disabled>유사 사례</button>
+      <button id="navRevision" type="button" disabled>수정문</button>
+    </nav>
+
+    <main class="app-shell">
+      <section class="intro-section">
+        <p class="eyebrow">교육용 논증문 코칭</p>
+        <h1>자연스러운 논증문 코칭 앱</h1>
+        <p>
+          학생 글을 규칙 기반으로 진단하고, 보유한 말뭉치에서 유사한 글쓰기 사례를 찾아
+          스스로 고칠 방향을 확인하도록 돕습니다.
+        </p>
+      </section>
+
+      <section id="inputSection" class="input-section">
+        <div class="section-heading">
+          <h2>논증문 입력</h2>
+          <p>수정하고 싶은 논증문을 붙여넣은 뒤 코칭을 실행하세요.</p>
+        </div>
+        <textarea id="essayInput"></textarea>
+        <div class="action-row">
+          <button id="analyzeButton" type="button">논증문 코칭하기</button>
+          <span id="charCount">0자</span>
+        </div>
+        <p id="errorMessage" class="error"></p>
+      </section>
+
+      <section id="resultSection" class="result-section" hidden>
+        <div class="section-heading">
+          <h2>코칭 결과</h2>
+          <p>아래 결과는 정답이 아니라 수정 방향입니다. 점수보다 어떤 부분을 다시 볼지에 집중해 주세요.</p>
+        </div>
+
+        <div class="score-panel">
+          <div>
+            <span>규칙 기반 진단 점수</span>
+            <strong id="scoreValue">0</strong>
+            <span>/ 100</span>
+          </div>
+          <p id="scoreGuide"></p>
+        </div>
+
+        <section class="panel low-score-panel">
+          <h2>보완이 필요한 부분</h2>
+          <p class="guide">아래 항목은 기준을 충족하지 못한 부분입니다. 표시된 문장이나 안내를 보고 직접 수정해 보세요.</p>
+          <div id="lowScoreList" class="low-score-list"></div>
+        </section>
+
+        <section class="panel ai-style-panel">
+          <h2>AI 의심 표현 정도 진단</h2>
+          <p class="guide">이 점수는 AI 작성 여부를 의미하지 않습니다. 글이 얼마나 AI 의심 표현처럼 보일 수 있는 뻔한 설명, 비슷한 전개 반복, 필자성 부족에 가까운지를 보여주는 코칭 지표입니다.</p>
+          <div class="ai-style-score">
+            <span>AI 의심 표현 정도</span>
+            <strong id="aiStyleScore">0</strong>
+            <span id="aiStyleLevel">/ 100 · 낮음</span>
+          </div>
+          <p id="aiStyleSummary" class="ai-style-summary"></p>
+          <div id="aiStyleGrid" class="ai-style-grid"></div>
+          <div class="ai-style-columns">
+            <div>
+              <h3>AI 의심 표현으로 보일 수 있는 부분</h3>
+              <div id="detectedPhrases"></div>
+            </div>
+            <div>
+              <h3>사람다운 표현이 살아 있는 부분</h3>
+              <div id="humanStrengths"></div>
+            </div>
+          </div>
+        </section>
+
+        <div class="content-grid">
+          <section class="panel">
+            <h2>7개 진단 기준</h2>
+            <div id="criteriaList"></div>
+          </section>
+          <section class="panel">
+            <h2>확인할 문장</h2>
+            <p class="guide">근거, 사례, 반론, 결론 표지가 드러난 문장입니다.</p>
+            <ul id="sentenceList" class="sentence-list"></ul>
+          </section>
+        </div>
+
+      </section>
+
+      <section id="similarSection" class="result-section" hidden>
+        <div class="section-heading">
+          <h2>유사 글쓰기 사례</h2>
+          <p>가장 관련성이 높은 사례 1개만 보여줍니다. 발문은 주제만 짧게 확인하고, 본문 내용과 점수, 유사한 이유를 중심으로 살펴보세요.</p>
+        </div>
+        <section class="panel">
+          <p class="guide">아래 사례는 정답이 아니라, 자신의 글을 점검하기 위한 참고 자료입니다.</p>
+          <div id="similarGrid" class="similar-grid"></div>
+        </section>
+      </section>
+
+      <section id="revisionSection" class="revision-section" hidden>
+          <div class="section-heading">
+            <h2>수정문 입력</h2>
+            <p>위 코칭 결과와 유사 사례를 참고해 고친 글을 입력하세요. 다시 분석하면 원문과 비교해 어떤 부분이 달라졌는지 확인할 수 있습니다.</p>
+          </div>
+          <textarea id="revisedInput" placeholder="수정한 논증문을 입력하세요."></textarea>
+          <div class="action-row">
+            <button id="reanalyzeButton" type="button">수정문 재분석하기</button>
+            <span id="revisedCharCount">0자</span>
+          </div>
+          <p id="revisionError" class="error"></p>
+          <div id="revisionResult" class="revision-result" hidden>
+            <h3>수정문 재분석 결과</h3>
+            <div class="compare-grid">
+              <div><span>원문 점수</span><strong id="originalScore">0</strong></div>
+              <div><span>수정문 점수</span><strong id="revisedScore">0</strong></div>
+              <div><span>변화</span><strong id="scoreDiff">0</strong></div>
+            </div>
+            <p id="revisionGuide"></p>
+            <section class="panel low-score-panel">
+              <h2>수정문에서 보완이 필요한 부분</h2>
+              <div id="revisedLowScoreList" class="low-score-list"></div>
+            </section>
+          </div>
+      </section>
+    </main>
+
+    <script>
+      const SAMPLE_TEXT =
+        "나는 학교에서 스마트폰 사용을 일정하게 허용해야 한다고 생각한다. 왜냐하면 수업 자료를 찾거나 모둠 활동에서 의견을 정리할 때 도움이 되기 때문이다. 예를 들어 과학 시간에 실험 내용을 바로 검색하면 이해가 쉬워진다. 물론 스마트폰을 게임이나 채팅에 쓰면 수업에 방해가 될 수 있다. 하지만 사용 시간과 목적을 정하면 문제를 줄일 수 있다. 따라서 무조건 금지하기보다 필요한 상황에서 책임 있게 쓰도록 지도하는 것이 좋다.";
+
+      const CRITERIA = [
+        { id: "claim", label: "주장", feedback: "글의 중심 입장이 분명하게 드러나는지 확인합니다.", patterns: ["생각한다", "주장한다", "찬성한다", "반대한다", "필요하다", "해야 한다"], passOnFound: true },
+        { id: "reason", label: "근거", feedback: "주장을 뒷받침하는 이유가 제시되어 있는지 확인합니다.", patterns: ["왜냐하면", "이유는", "때문이다", "때문에", "근거"], passOnFound: true },
+        { id: "example", label: "구체적 사례", feedback: "추상적인 설명을 보완하는 사례나 경험이 있는지 확인합니다.", patterns: ["예를 들어", "예컨대", "실제로", "사례", "경험"], passOnFound: true },
+        { id: "counterargument", label: "다른 입장 고려", feedback: "반대 입장이나 우려를 고려하는지 확인합니다.", patterns: ["물론", "반면", "그러나", "하지만", "문제"], passOnFound: true },
+        { id: "conclusion", label: "결론", feedback: "글의 입장이 마지막에 정리되는지 확인합니다.", patterns: ["따라서", "결론적으로", "그러므로", "정리하면"], passOnFound: true },
+        { id: "naturalness", label: "AI 의심 표현", feedback: "지나치게 일반적이거나 자동 생성 문장처럼 의심될 수 있는 표현이 많은지 확인합니다.", patterns: ["매우 중요하다", "현대 사회에서", "결론적으로", "바람직하다"], passOnFound: false },
+        { id: "studentVoice", label: "필자성", feedback: "학생 자신의 판단, 경험, 관찰이 드러나는지 확인합니다.", patterns: ["나는", "제가", "생각한다", "경험", "판단한다"], passOnFound: true },
+      ];
+
+      const LOW_SCORE_GUIDES = {
+        claim: {
+          title: "주장 보완",
+          reason: "글의 중심 입장이 한 문장으로 또렷하게 드러나지 않습니다.",
+          target: "찬성/반대, 필요하다, 해야 한다처럼 자신의 입장을 직접 밝히는 문장을 추가하세요.",
+          patterns: ["생각한다", "주장한다", "찬성한다", "반대한다", "필요하다", "해야 한다"],
+        },
+        reason: {
+          title: "근거 보완",
+          reason: "주장을 왜 그렇게 보는지 설명하는 이유가 부족합니다.",
+          target: "왜냐하면, 그 이유는, 때문에 같은 연결 표현을 활용해 근거를 1개 이상 설명하세요.",
+          patterns: ["왜냐하면", "이유는", "때문이다", "때문에", "근거"],
+        },
+        example: {
+          title: "구체적 사례 보완",
+          reason: "근거가 일반적 설명에 머물러 구체적인 상황이 약하게 보입니다.",
+          target: "예를 들어, 실제로, 경험, 사례처럼 누가 어떤 상황에서 어떤 일을 겪는지 덧붙이세요.",
+          patterns: ["예를 들어", "예컨대", "실제로", "사례", "경험"],
+        },
+        counterargument: {
+          title: "다른 입장 고려 보완",
+          reason: "반대 입장이나 우려를 고려하는 부분이 부족합니다.",
+          target: "물론, 반면, 그러나, 하지만 등을 활용해 다른 입장을 소개하고 자신의 주장으로 다시 연결하세요.",
+          patterns: ["물론", "반면", "그러나", "하지만", "문제"],
+        },
+        conclusion: {
+          title: "결론 보완",
+          reason: "글의 마지막에서 입장을 정리하는 마무리가 약합니다.",
+          target: "따라서, 그러므로, 정리하면 같은 표현으로 주장과 핵심 근거를 간단히 묶어 주세요.",
+          patterns: ["따라서", "결론적으로", "그러므로", "정리하면"],
+        },
+        naturalness: {
+          title: "AI 의심 표현 보완",
+          reason: "일부 표현이 일반적이거나 자동 생성 문장처럼 의심될 수 있습니다.",
+          target: "누구나 할 수 있는 뻔한 말 대신, 이 논제를 중요하게 보는 자신의 이유나 구체적 상황을 넣어 보세요.",
+          patterns: ["매우 중요하다", "현대 사회에서", "결론적으로", "바람직하다"],
+        },
+        studentVoice: {
+          title: "필자성 보완",
+          reason: "필자의 판단, 경험, 관찰이 충분히 드러나지 않습니다.",
+          target: "나는, 내가 본 사례, 내 생각에는처럼 자신의 판단 과정을 보여주는 표현을 추가하세요.",
+          patterns: ["나는", "제가", "생각한다", "경험", "판단한다"],
+        },
+      };
+
+      const AI_STYLE_PHRASES = ["현대 사회에서", "중요한 문제", "사회적 논의", "이러한 점에서", "결론적으로", "바람직하다", "합리적인 방향", "제도적 장치", "라고 할 수 있다", "라고 볼 수 있다"];
+      const ABSTRACT_WORDS = ["존엄성", "공정성", "투명성", "사회적 합의", "권리", "가치", "문제", "해결", "방향", "발전", "필요성"];
+      const STRUCTURE_MARKERS = ["첫째", "둘째", "셋째", "우선", "또한", "물론", "그러나", "하지만", "따라서", "결론적으로"];
+      const VOICE_MARKERS = ["나는", "내가", "제 생각에는", "실제로", "예를 들어", "주변에서", "학교에서", "경험", "보았다", "느꼈다", "생각했다", "왜냐하면"];
+
+      const STOPWORDS = new Set(["그리고", "그러나", "하지만", "따라서", "그러므로", "또한", "예를", "들어", "나는", "우리", "것은", "것이", "것을", "있다", "없다", "한다", "된다", "대한", "위해"]);
+
+      const FALLBACK_CORPUS = [
+        {
+          id: "sample-1",
+          topic: "학교에서 스마트폰 사용을 허용해야 하는가?",
+          score: 82,
+          text:
+            "학교에서 스마트폰을 무조건 금지하기보다 학습 목적에 맞게 제한적으로 허용해야 한다. 수업 자료 검색이나 모둠 활동 기록처럼 필요한 상황에서는 도움이 되지만, 사용 목적과 시간을 분명히 정하지 않으면 수업 집중을 방해할 수 있다.",
+          keywords: ["학교", "스마트폰", "수업", "허용", "금지", "학습"],
+        },
+        {
+          id: "sample-2",
+          topic: "촉법소년 연령 하향에 대한 의견",
+          score: 86,
+          text:
+            "촉법소년 연령을 낮추자는 주장은 범죄 예방이라는 점에서 설득력이 있다. 하지만 어린 학생에게 처벌만 강화하면 사회 복귀 기회를 줄일 수 있으므로, 처벌과 교육적 회복 방안을 함께 고려해야 한다.",
+          keywords: ["촉법소년", "연령", "범죄", "처벌", "교육", "사회"],
+        },
+        {
+          id: "sample-3",
+          topic: "디지털 세계에서 잊힐 권리 보장",
+          score: 78,
+          text:
+            "온라인에 남은 오래된 정보가 개인에게 계속 피해를 준다면 잊힐 권리를 보장할 필요가 있다. 다만 공적 인물이나 사회적으로 중요한 정보는 알 권리와 충돌할 수 있으므로 기준을 구체적으로 정해야 한다.",
+          keywords: ["온라인", "정보", "권리", "개인", "피해", "기준"],
+        },
+      ];
+
+      let corpusData = FALLBACK_CORPUS;
+      let originalResult = null;
+      let currentSimilarEssays = [];
+
+      function normalizeText(value) {
+        return String(value || "").replace(/\s+/g, " ").trim();
+      }
+
+      function includesAny(text, patterns) {
+        return patterns.some((pattern) => text.includes(pattern));
+      }
+
+      function countMatches(text, patterns) {
+        return patterns.reduce((sum, pattern) => {
+          const escaped = pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          return sum + (text.match(new RegExp(escaped, "g")) || []).length;
+        }, 0);
+      }
+
+      function clampScore(value, max) {
+        return Math.max(0, Math.min(max, Math.round(value)));
+      }
+
+      function splitSentences(text) {
+        return normalizeText(text).split(/[.!?\n]+/).map((sentence) => sentence.trim()).filter(Boolean);
+      }
+
+      function extractKeywords(text) {
+        const counts = new Map();
+        const tokens = normalizeText(text).toLowerCase().match(/[\p{L}\p{N}]{2,}/gu) || [];
+        tokens.forEach((token) => {
+          if (!STOPWORDS.has(token) && !/^\d+$/.test(token)) {
+            counts.set(token, (counts.get(token) || 0) + 1);
+          }
+        });
+        return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 15).map(([token]) => token);
+      }
+
+      function analyzeEssay(text) {
+        const normalized = normalizeText(text);
+        const criteria = CRITERIA.map((criterion) => {
+          const found = includesAny(normalized, criterion.patterns);
+          return {
+            ...criterion,
+            passed: criterion.passOnFound ? found : !found,
+          };
+        });
+        const score = Math.round((criteria.filter((criterion) => criterion.passed).length / criteria.length) * 100);
+        const highlightPatterns = ["왜냐하면", "예를 들어", "실제로", "물론", "반면", "그러나", "하지만", "따라서", "결론적으로"];
+        const highlightedSentences = splitSentences(normalized).filter((sentence) => includesAny(sentence, highlightPatterns));
+        return { score, criteria, highlightedSentences };
+      }
+
+      function findEvidenceSentences(text, criterionId) {
+        const guide = LOW_SCORE_GUIDES[criterionId];
+        if (!guide) return [];
+        const sentences = splitSentences(text);
+        const matched = sentences.filter((sentence) => guide.patterns.some((pattern) => sentence.includes(pattern)));
+        if (criterionId === "naturalness" && matched.length) return matched.slice(0, 2);
+        return matched.slice(0, 1);
+      }
+
+      function makeLowScoreItems(criteria, text) {
+        return criteria.filter((criterion) => !criterion.passed).map((criterion) => {
+          const guide = LOW_SCORE_GUIDES[criterion.id] || {};
+          return {
+            id: criterion.id,
+            label: criterion.label,
+            title: guide.title || criterion.label,
+            reason: guide.reason || criterion.feedback,
+            target: guide.target || "해당 기준을 충족할 수 있도록 내용을 더 구체화해 보세요.",
+            evidence: findEvidenceSentences(text, criterion.id),
+          };
+        });
+      }
+
+      function analyzeAIStyle(text) {
+        const normalized = normalizeText(text);
+        const sentences = splitSentences(normalized);
+        const formalCount = countMatches(normalized, AI_STYLE_PHRASES);
+        const abstractCount = countMatches(normalized, ABSTRACT_WORDS);
+        const structureCount = countMatches(normalized, STRUCTURE_MARKERS);
+        const voiceCount = countMatches(normalized, VOICE_MARKERS);
+        const lengths = sentences.map((sentence) => sentence.length);
+        const average = lengths.length ? lengths.reduce((sum, length) => sum + length, 0) / lengths.length : 0;
+        const variance = lengths.length ? lengths.reduce((sum, length) => sum + (length - average) ** 2, 0) / lengths.length : 0;
+        const rhythmScore = lengths.length >= 3 && Math.sqrt(variance) < 18 ? 14 : lengths.length >= 3 ? 7 : 5;
+        const subScores = [
+          { id: "formal", label: "AI 의심 표현성", score: clampScore(formalCount * 5, 20), feedback: formalCount > 0 ? "AI 의심 표현처럼 보일 수 있는 일반적 표현이 보입니다. 논제와 직접 관련된 상황으로 바꾸면 더 자연스러워집니다." : "AI 의심 표현으로 볼 만한 일반적 표현이 많이 보이지 않습니다." },
+          { id: "abstract", label: "추상성", score: clampScore(abstractCount * 3, 20), feedback: abstractCount >= 3 ? "추상어가 많습니다. 구체적 사례와 함께 쓰면 설득력이 높아집니다." : "추상어 사용이 과하지 않습니다." },
+          { id: "structure", label: "비슷한 전개 반복", score: clampScore(structureCount * 3, 20), feedback: structureCount >= 4 ? "첫째, 또한, 따라서 같은 연결어와 전개 방식이 반복되어 글의 흐름이 다소 기계적으로 보일 수 있습니다." : "비슷한 연결어와 전개 방식의 반복이 과하지 않습니다." },
+          { id: "rhythm", label: "문장 균질성", score: rhythmScore, feedback: rhythmScore >= 14 ? "문장 길이가 비슷해 리듬이 단조롭게 보일 수 있습니다." : "문장 길이에 어느 정도 변화가 있습니다." },
+          { id: "voice", label: "필자성 부족", score: clampScore(20 - voiceCount * 4, 20), feedback: voiceCount <= 1 ? "필자의 판단, 경험, 관찰이 약하게 드러납니다." : "필자의 판단이나 구체적 맥락이 일부 드러납니다." },
+        ];
+        const score = subScores.reduce((sum, item) => sum + item.score, 0);
+        const level = score >= 61 ? "높음" : score >= 31 ? "보통" : "낮음";
+        return {
+          score,
+          level,
+          subScores,
+          detectedPhrases: AI_STYLE_PHRASES.filter((phrase) => normalized.includes(phrase)).slice(0, 6),
+          strengths: VOICE_MARKERS.filter((phrase) => normalized.includes(phrase)).slice(0, 6),
+          summary: score >= 61 ? "AI 의심 표현으로 보일 수 있는 문체 특성이 비교적 많이 보입니다. 구체적 사례와 필자의 판단 과정을 더 넣어 보세요." : score >= 31 ? "일부 문장이 누구나 할 수 있는 뻔한 말처럼 보입니다. 논제와 직접 관련된 상황을 보완하면 좋습니다." : "AI 의심 표현으로 보일 만한 문체 특성이 낮은 편입니다. 현재의 자연스러운 표현을 유지하면서 논증 구조를 다듬어 보세요.",
+        };
+      }
+
+      function renderAIStyle(text) {
+        const analysis = analyzeAIStyle(text);
+        document.getElementById("aiStyleScore").textContent = analysis.score;
+        document.getElementById("aiStyleLevel").textContent = `/ 100 · ${analysis.level}`;
+        document.getElementById("aiStyleSummary").textContent = analysis.summary;
+        document.getElementById("aiStyleGrid").innerHTML = analysis.subScores
+          .map((item) => `<article class="ai-style-card"><h3>${item.label}</h3><p>${item.feedback}</p><strong>${item.score}/20</strong></article>`)
+          .join("");
+        document.getElementById("detectedPhrases").innerHTML = analysis.detectedPhrases.length
+          ? `<ul>${analysis.detectedPhrases.map((phrase) => `<li><mark>${phrase}</mark><span> AI 의심 표현처럼 보일 수 있어 구체적 상황으로 바꿔 보세요.</span></li>`).join("")}</ul>`
+          : `<p class="empty-text">두드러진 AI 의심 표현이 많이 보이지 않습니다.</p>`;
+        document.getElementById("humanStrengths").innerHTML = analysis.strengths.length
+          ? `<ul>${analysis.strengths.map((phrase) => `<li><mark>${phrase}</mark><span> 필자의 판단이나 구체적 맥락이 드러나는 표현입니다.</span></li>`).join("")}</ul>`
+          : `<p class="empty-text">필자의 경험이나 판단을 직접 드러내는 표현을 더 넣어 보세요.</p>`;
+      }
+
+      function scoreCorpusItem(keywords, item) {
+        const topic = normalizeText(item.topic).toLowerCase();
+        const text = normalizeText(item.text).toLowerCase();
+        const itemKeywords = Array.isArray(item.keywords) ? item.keywords.map((keyword) => normalizeText(keyword).toLowerCase()) : [];
+        return keywords.reduce((score, keyword) => {
+          let next = score;
+          if (itemKeywords.includes(keyword)) next += 4;
+          if (topic.includes(keyword)) next += 3;
+          if (text.includes(keyword)) next += 1;
+          return next;
+        }, 0);
+      }
+
+      function searchSimilarEssays(text) {
+        const keywords = extractKeywords(text);
+        if (!keywords.length || !Array.isArray(corpusData)) return [];
+        return corpusData
+          .map((item) => ({ item, matchScore: scoreCorpusItem(keywords, item) }))
+          .filter(({ item, matchScore }) => item && item.id && item.text && matchScore > 0)
+          .sort((a, b) => b.matchScore - a.matchScore)
+          .slice(0, 1)
+          .map(({ item, matchScore }) => ({
+            id: item.id,
+            topic: item.topic || "주제 없음",
+            score: item.score || 0,
+            excerpt: normalizeText(item.text),
+            reason: matchScore >= 8 ? "학생 글의 주요 단어가 논제, 키워드, 본문과 여러 곳에서 겹칩니다." : "학생 글의 주요 단어 일부가 말뭉치 사례와 겹칩니다.",
+          }));
+      }
+
+      function showPage(pageName) {
+        const hasResult = Boolean(originalResult);
+        const inputSection = document.getElementById("inputSection");
+        const resultSection = document.getElementById("resultSection");
+        const similarSection = document.getElementById("similarSection");
+        const revisionSection = document.getElementById("revisionSection");
+        inputSection.hidden = pageName !== "input";
+        resultSection.hidden = pageName !== "result";
+        similarSection.hidden = pageName !== "similar";
+        revisionSection.hidden = pageName !== "revision";
+        document.getElementById("navResult").disabled = !hasResult;
+        document.getElementById("navSimilar").disabled = !hasResult;
+        document.getElementById("navRevision").disabled = !hasResult;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function getShortTopic(topic) {
+        const normalized = normalizeText(topic);
+        if (!normalized) return "주제 없음";
+        const firstPart = normalized
+          .split(/(?:\\[유의 사항\\]|쓰시오\\.|[.!?。！？])/)
+          .map((part) => part.trim())
+          .find(Boolean);
+        const source = firstPart || normalized;
+        return source.length <= 80 ? source : `${source.slice(0, 80)}...`;
+      }
+
+      function getScoreGuide(score) {
+        if (score >= 75) return "논증의 기본 요소가 비교적 잘 드러납니다. 이제 구체적 사례와 필자의 판단을 더 선명하게 다듬어 보세요.";
+        if (score >= 45) return "몇 가지 논증 요소는 보이지만, 주장과 근거의 연결을 더 분명히 할 필요가 있습니다.";
+        return "주장, 근거, 사례, 반론 중 빠진 부분을 먼저 채워 보세요.";
+      }
+
+      function renderResult(result, similarEssays) {
+        originalResult = result;
+        currentSimilarEssays = Array.isArray(similarEssays) ? similarEssays.slice(0, 1) : [];
+        document.getElementById("revisionResult").hidden = true;
+        document.getElementById("revisionError").textContent = "";
+        document.getElementById("revisedInput").value = document.getElementById("essayInput").value.trim();
+        document.getElementById("revisedCharCount").textContent = `${document.getElementById("revisedInput").value.length}자`;
+        showPage("result");
+        document.getElementById("scoreValue").textContent = result.score;
+        document.getElementById("scoreGuide").textContent = getScoreGuide(result.score);
+        const lowScoreItems = makeLowScoreItems(result.criteria, document.getElementById("essayInput").value);
+        document.getElementById("lowScoreList").innerHTML = lowScoreItems.length
+          ? lowScoreItems.map((item) => `<article class="low-score-item"><h3>${item.title}</h3>${item.evidence.length ? `<div class="evidence-box"><span>글에서 확인된 부분</span>${item.evidence.map((sentence) => `<mark>${sentence}</mark>`).join("")}</div>` : `<div class="evidence-box missing"><span>글에서 확인된 부분</span><p>이 기준을 보여주는 문장이 뚜렷하게 발견되지 않았습니다.</p></div>`}<dl><div><dt>왜 기준에 부족한가요?</dt><dd>${item.reason}</dd></div><div><dt>무엇을 충족해야 하나요?</dt><dd>${item.target}</dd></div></dl></article>`).join("")
+          : `<p class="empty-text">현재 규칙 기준에서는 크게 보완할 기준이 표시되지 않았습니다.</p>`;
+        renderAIStyle(document.getElementById("essayInput").value);
+        document.getElementById("criteriaList").innerHTML = result.criteria
+          .map((criterion) => `<article class="criterion"><div><strong>${criterion.label}</strong><p>${criterion.feedback}</p></div><span class="badge ${criterion.passed ? "ok" : ""}">${criterion.passed ? "충족" : "보완"}</span></article>`)
+          .join("");
+        document.getElementById("sentenceList").innerHTML = result.highlightedSentences.length
+          ? result.highlightedSentences.map((sentence) => `<li>${sentence}</li>`).join("")
+          : `<li>주요 문장 표시가 아직 없습니다.</li>`;
+        document.getElementById("similarGrid").innerHTML = currentSimilarEssays.length
+          ? currentSimilarEssays.map((essay, index) => `<article class="similar-card"><strong>사례 ${index + 1}</strong><span class="similar-topic-label">주제</span><h3>${getShortTopic(essay.topic)}</h3><div class="similar-main-content"><span class="similar-content-label">본문 전체</span><p>${essay.excerpt}</p></div><p><strong>점수:</strong> ${essay.score}</p><p><strong>유사한 이유:</strong> ${essay.reason}</p></article>`).join("")
+          : `<p class="empty-text">유사 사례를 찾지 못했습니다.</p>`;
+      }
+
+      async function loadCorpus() {
+        try {
+          const response = await fetch("./data/corpus_processed.json");
+          corpusData = await response.json();
+        } catch {
+          corpusData = FALLBACK_CORPUS;
+        }
+      }
+
+      document.getElementById("essayInput").value = SAMPLE_TEXT;
+      document.getElementById("charCount").textContent = `${SAMPLE_TEXT.length}자`;
+      document.getElementById("essayInput").addEventListener("input", (event) => {
+        document.getElementById("charCount").textContent = `${event.target.value.trim().length}자`;
+      });
+      document.getElementById("revisedInput").addEventListener("input", (event) => {
+        document.getElementById("revisedCharCount").textContent = `${event.target.value.trim().length}자`;
+      });
+      document.getElementById("analyzeButton").addEventListener("click", () => {
+        const text = document.getElementById("essayInput").value.trim();
+        if (!text) {
+          document.getElementById("errorMessage").textContent = "논증문을 입력해 주세요.";
+          return;
+        }
+        document.getElementById("errorMessage").textContent = "";
+        renderResult(analyzeEssay(text), searchSimilarEssays(text));
+      });
+      document.getElementById("navInput").addEventListener("click", () => showPage("input"));
+      document.getElementById("navResult").addEventListener("click", () => originalResult && showPage("result"));
+      document.getElementById("navSimilar").addEventListener("click", () => originalResult && showPage("similar"));
+      document.getElementById("navRevision").addEventListener("click", () => originalResult && showPage("revision"));
+      document.getElementById("reanalyzeButton").addEventListener("click", () => {
+        const text = document.getElementById("revisedInput").value.trim();
+        if (!text) {
+          document.getElementById("revisionError").textContent = "수정한 논증문을 입력해 주세요.";
+          return;
+        }
+        document.getElementById("revisionError").textContent = "";
+        const revisedResult = analyzeEssay(text);
+        const difference = revisedResult.score - (originalResult?.score || 0);
+        document.getElementById("revisionResult").hidden = false;
+        document.getElementById("originalScore").textContent = originalResult?.score || 0;
+        document.getElementById("revisedScore").textContent = revisedResult.score;
+        document.getElementById("scoreDiff").textContent = `${difference > 0 ? "+" : ""}${difference}`;
+        document.getElementById("revisionGuide").textContent =
+          difference > 0
+            ? "수정 후 충족한 기준이 늘었습니다. 좋아진 기준을 유지하면서 아직 보완 표시가 남은 부분을 다시 확인해 보세요."
+            : difference === 0
+              ? "점수 변화는 크지 않습니다. 보완이 필요한 기준의 설명을 참고해 근거, 사례, 반론 중 빠진 부분을 더 구체화해 보세요."
+              : "수정 과정에서 일부 논증 단서가 줄어든 것으로 보입니다. 원문에 있던 주장, 근거, 사례 표현이 사라지지 않았는지 확인해 보세요.";
+        const revisedLowScoreItems = makeLowScoreItems(revisedResult.criteria, text);
+        document.getElementById("revisedLowScoreList").innerHTML = revisedLowScoreItems.length
+          ? revisedLowScoreItems.map((item) => `<article class="low-score-item"><h3>${item.title}</h3>${item.evidence.length ? `<div class="evidence-box"><span>글에서 확인된 부분</span>${item.evidence.map((sentence) => `<mark>${sentence}</mark>`).join("")}</div>` : `<div class="evidence-box missing"><span>글에서 확인된 부분</span><p>이 기준을 보여주는 문장이 뚜렷하게 발견되지 않았습니다.</p></div>`}<dl><div><dt>왜 기준에 부족한가요?</dt><dd>${item.reason}</dd></div><div><dt>무엇을 충족해야 하나요?</dt><dd>${item.target}</dd></div></dl></article>`).join("")
+          : `<p class="empty-text">현재 규칙 기준에서는 크게 보완할 기준이 표시되지 않았습니다.</p>`;
+        document.getElementById("revisionResult").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      loadCorpus();
+    </script>
+  </body>
+</html>
